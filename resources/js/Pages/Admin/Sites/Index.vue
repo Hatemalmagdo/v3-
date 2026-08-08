@@ -529,6 +529,7 @@ function submitForm() {
     form.put(route('admin.sites.update', form.id), {
       onSuccess: () => {
         showFormDrawer.value = false;
+        form.reset();
         toastRef.value?.addToast('success', 'تم تحديث بيانات الموقع بنجاح.');
       },
       onError: (errors) => {
@@ -540,6 +541,7 @@ function submitForm() {
     form.post(route('admin.sites.store'), {
       onSuccess: () => {
         showFormDrawer.value = false;
+        form.reset();
         toastRef.value?.addToast('success', 'تم إضافة الموقع الميداني بنجاح.');
       },
       onError: (errors) => {

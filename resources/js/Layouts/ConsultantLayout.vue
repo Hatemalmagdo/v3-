@@ -19,9 +19,8 @@
           </svg>
         </button>
 
-        <div>
-          <h2 class="font-black text-sm text-slate-900 dark:text-white leading-none">FCPMS</h2>
-          <span class="text-[9px] font-bold text-emerald-500 block mt-0.5">البوابة الميدانية</span>
+        <div class="py-1">
+          <img src="/logo.png" alt="شعار إعمار القرى" class="h-10 w-auto object-contain" />
         </div>
       </div>
 
@@ -59,9 +58,8 @@
       <div class="space-y-8">
         <!-- Logo & Title -->
         <div class="flex items-center justify-between">
-          <div>
-            <h2 class="font-black text-xl text-slate-900 dark:text-white leading-none tracking-wide">FCPMS</h2>
-            <span class="text-[11px] font-bold text-emerald-500 block mt-1">البوابة الميدانية للاستشاري</span>
+          <div class="w-full flex justify-center pb-2">
+            <img src="/logo.png" alt="شعار إعمار القرى" class="w-48 h-auto object-contain" />
           </div>
         </div>
 
@@ -100,24 +98,8 @@
             <span>بدء زيارة موقع جديد</span>
           </Link>
 
-          <Link
-            :href="route('consultant.reports.index')"
-            :class="[
-              'flex items-center gap-3 px-4 py-3 rounded-[16px] font-bold text-sm transition-all cursor-pointer',
-              $page.component === 'Consultant/Reports/Index' ? 'bg-primary text-white shadow-md scale-102' : 'text-slate-600 dark:text-white/70 hover:bg-black/5 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white'
-            ]"
-          >
-            <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            <span>تقاريري وسجلاتي</span>
-          </Link>
 
-          <Link
-            href="/design-system"
-            class="flex items-center gap-3 px-4 py-3 rounded-[16px] font-bold text-sm text-slate-600 dark:text-white/70 hover:bg-black/5 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer"
-          >
-            <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
-            <span>كتالوج Spatial UI</span>
-          </Link>
+
         </nav>
       </div>
 
@@ -223,14 +205,6 @@
               <span>تقاريري وسجلاتي</span>
             </Link>
 
-            <Link
-              href="/design-system"
-              @click="isMobileDrawerOpen = false"
-              class="flex items-center gap-3 px-4 py-3.5 rounded-[16px] font-bold text-sm text-slate-700 dark:text-white/80 hover:bg-black/5 dark:hover:bg-white/10 transition-all cursor-pointer"
-            >
-              <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
-              <span>كتالوج Spatial UI</span>
-            </Link>
           </nav>
         </div>
 

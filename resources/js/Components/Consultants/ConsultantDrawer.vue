@@ -65,13 +65,7 @@
         :error="errors.specialization"
       />
 
-      <!-- Hire Date -->
-      <SpatialInput
-        v-model="form.hire_date"
-        type="date"
-        label="تاريخ التعيين"
-        :error="errors.hire_date"
-      />
+
 
       <!-- Work Schedule Template Dropdown -->
       <SpatialDropdown
@@ -91,16 +85,7 @@
         :error="errors.employment_status"
       />
 
-      <!-- Notes -->
-      <div class="space-y-1.5">
-        <label class="block text-xs font-black text-slate-700 dark:text-white/90">ملاحظات إضافية</label>
-        <textarea
-          v-model="form.notes"
-          rows="3"
-          class="spatial-input w-full p-3 rounded-2xl text-xs font-bold resize-none"
-          placeholder="أدخل أي ملاحظات تشغيلية حول الاستشاري..."
-        ></textarea>
-      </div>
+
 
       <!-- Actions -->
       <div class="pt-4 flex items-center gap-3">
@@ -207,6 +192,12 @@ watch(() => props.consultantData, (newVal) => {
     resetForm();
   }
 }, { immediate: true });
+
+watch(() => props.isOpen, (newVal) => {
+  if (newVal && !props.consultantData) {
+    resetForm();
+  }
+});
 
 function resetForm() {
   form.id = null;

@@ -18,6 +18,7 @@ class DashboardController extends Controller
     public function index(Request $request): Response
     {
         $today = Carbon::today();
+        $todayStr = $today->format('Y-m-d');
 
         // 1. All Active Consultants
         $allConsultants = Consultant::with(['user', 'workScheduleTemplate'])->get();
@@ -30,7 +31,7 @@ class DashboardController extends Controller
             'siteVisits.taskResponses.taskDefinition',
             'siteVisits.taskResponses.values.component'
         ])
-        ->whereDate('work_date', $today)
+        ->whereDate('work_date', $todayStr)
         ->get();
 
         $checkedInConsultantIds = $todayDailyRecords->whereNotNull('check_in_time')->pluck('consultant_id')->toArray();
@@ -51,8 +52,8 @@ class DashboardController extends Controller
             'taskResponses.taskDefinition',
             'taskResponses.values.component'
         ])
-        ->whereHas('dailyRecord', function ($q) use ($today) {
-            $q->whereDate('work_date', $today);
+        ->whereHas('dailyRecord', function ($q) use ($todayStr) {
+            $q->whereDate('work_date', $todayStr);
         })
         ->get();
 
@@ -61,8 +62,8 @@ class DashboardController extends Controller
 
         // 5. Total Tasks Breakdown Today (Daily vs On-Demand)
         $todayTaskResponses = TaskResponse::with(['taskDefinition'])
-            ->whereHas('siteVisit.dailyRecord', function ($q) use ($today) {
-                $q->whereDate('work_date', $today);
+            ->whereHas('siteVisit.dailyRecord', function ($q) use ($todayStr) {
+                $q->whereDate('work_date', $todayStr);
             })
             ->get();
 
@@ -87,21 +88,10 @@ class DashboardController extends Controller
         $consultantsStatusList = $allConsultants->map(function ($c) use ($checkedInConsultantIds, $todayDailyRecords, $leavesToday) {
             $isLeave = in_array($c->id, $leavesToday);
             
-            // Find record for today, or fallback to latest record
+            // Find record strictly for today
             $record = $todayDailyRecords->firstWhere('consultant_id', $c->id);
-            if (!$record) {
-                $record = DailyRecord::where('consultant_id', $c->id)
-                    ->with([
-                        'siteVisits.site',
-                        'siteVisits.taskResponses.taskDefinition',
-                        'siteVisits.taskResponses.values.component'
-                    ])
-                    ->latest('id')
-                    ->first();
-            }
 
-            $isCheckedIn = in_array($c->id, $checkedInConsultantIds) || ($record && !is_null($record->check_in_time));
-
+            $isCheckedIn = in_array($c->id, $checkedInConsultantIds);
             $siteVisitsList = [];
             if ($record && $record->siteVisits) {
                 $siteVisitsList = $record->siteVisits->map(function ($visit) {

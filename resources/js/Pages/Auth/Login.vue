@@ -7,16 +7,10 @@
     <SpatialCard padding="p-8 sm:p-10 space-y-6">
       
       <!-- Brand & Header -->
-      <div class="text-center space-y-3">
-        <div class="inline-flex items-center justify-center w-16 h-16 rounded-[22px] bg-gradient-to-br from-blue-600 to-indigo-700 text-white font-black text-2xl shadow-xl border border-blue-400/30">
-          F
+      <div class="text-center space-y-2">
+        <div class="inline-flex items-center justify-center w-full max-w-[280px] mb-4">
+          <img src="/logo.png" alt="شعار إعمار القرى" class="w-full h-auto object-contain drop-shadow-2xl" />
         </div>
-        <h1 class="text-2xl font-black text-slate-900 dark:text-white">
-          تسجيل الدخول للنظام
-        </h1>
-        <p class="text-xs font-bold text-slate-500 dark:text-white/60">
-          نظام متابعة وتقييم أداء الاستشاريين الميدانيين (FCPMS)
-        </p>
       </div>
 
       <!-- General Error Alert Banner -->

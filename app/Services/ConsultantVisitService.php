@@ -58,11 +58,13 @@ class ConsultantVisitService
         $query = TaskDefinition::where('is_active', true)
             ->where('task_type', 'on_demand')
             ->where(function ($query) use ($siteId, $consultant) {
-                $query->whereHas('siteAssignments', fn ($sq) => $sq->where('site_id', $siteId))
-                    ->orWhereHas('consultantAssignments', fn ($cq) => $cq->where('consultant_id', $consultant->id))
-                    ->orWhere(function ($gq) {
-                        $gq->doesntHave('siteAssignments')->doesntHave('consultantAssignments');
-                    });
+                $query->where(function ($sq) use ($siteId) {
+                    $sq->whereHas('siteAssignments', fn ($q) => $q->where('site_id', $siteId))
+                       ->orDoesntHave('siteAssignments');
+                })->where(function ($cq) use ($consultant) {
+                    $cq->whereHas('consultantAssignments', fn ($q) => $q->where('consultant_id', $consultant->id))
+                       ->orDoesntHave('consultantAssignments');
+                });
             });
 
         if ($siteVisit) {

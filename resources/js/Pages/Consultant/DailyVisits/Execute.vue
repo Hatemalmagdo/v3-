@@ -168,7 +168,7 @@
                       class="flex items-center gap-2 cursor-pointer p-2.5 rounded-xl bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 border border-slate-200/60 dark:border-white/5 transition-colors"
                       @click="toggleCheckbox(resp.task_definition_id, comp.id, opt.value)"
                     >
-                      <SpatialCheckbox :model-value="isCheckboxChecked(resp.task_definition_id, comp.id, opt.value)" />
+                      <SpatialCheckbox class="pointer-events-none" :model-value="isCheckboxChecked(resp.task_definition_id, comp.id, opt.value)" />
                       <span class="text-xs font-bold text-slate-800 dark:text-white/90">{{ opt.label }}</span>
                     </div>
                   </div>
@@ -276,7 +276,7 @@
                       class="flex items-center gap-2 cursor-pointer p-2.5 rounded-xl bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 border border-slate-200/60 dark:border-white/5 transition-colors"
                       @click="toggleCheckbox(resp.task_definition_id, comp.id, opt.value)"
                     >
-                      <SpatialCheckbox :model-value="isCheckboxChecked(resp.task_definition_id, comp.id, opt.value)" />
+                      <SpatialCheckbox class="pointer-events-none" :model-value="isCheckboxChecked(resp.task_definition_id, comp.id, opt.value)" />
                       <span class="text-xs font-bold text-slate-800 dark:text-white/90">{{ opt.label }}</span>
                     </div>
                   </div>

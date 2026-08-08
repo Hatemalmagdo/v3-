@@ -3,10 +3,8 @@
 namespace Database\Seeders;
 
 use App\Enums\ConsultantStatus;
-use App\Enums\SiteStatus;
 use App\Enums\UserStatus;
 use App\Models\Consultant;
-use App\Models\Site;
 use App\Models\User;
 use App\Models\WorkScheduleTemplate;
 use Illuminate\Database\Seeder;
@@ -16,7 +14,7 @@ use Spatie\Permission\Models\Role;
 class DatabaseSeeder extends Seeder
 {
     /**
-     * Seed the application's database with roles, users, field sites, consultants, and work schedules.
+     * Seed the application's database with one HR, one Consultant.
      */
     public function run(): void
     {
@@ -48,58 +46,12 @@ class DatabaseSeeder extends Seeder
         );
         $consultantUser->syncRoles([$consultantRole]);
 
-        // 3. Inactive User (for BR-002 testing)
-        $inactive = User::firstOrCreate(
-            ['username' => 'inactive_user'],
-            [
-                'name' => 'مستخدم موقوف',
-                'email' => 'inactive@fcpms.test',
-                'password' => Hash::make('password'),
-                'status' => UserStatus::INACTIVE,
-            ]
-        );
-        $inactive->syncRoles([$consultantRole]);
-
-        // 4. Seed Initial Field Sites (Phase 01)
-        Site::firstOrCreate(
-            ['code' => 'SITE-TRIPOLI-01'],
-            [
-                'name' => 'مجمع خدمات النقل البحري',
-                'city' => 'طرابلس',
-                'address' => 'طريق الشط، ميناء طرابلس البحرية',
-                'status' => SiteStatus::ACTIVE,
-                'notes' => 'المبنى الرئيسي ومرافق الشحن والزيارات الميدانية',
-            ]
-        );
-
-        Site::firstOrCreate(
-            ['code' => 'SITE-BENGHAZI-02'],
-            [
-                'name' => 'مركز تقنية المعلومات والاتصالات',
-                'city' => 'بنغازي',
-                'address' => 'شارع دبي، بالقرب من الفندق البلدي',
-                'status' => SiteStatus::ACTIVE,
-                'notes' => 'المقر الفرعي والمختبرات التقنية الميدانية',
-            ]
-        );
-
-        Site::firstOrCreate(
-            ['code' => 'SITE-MISRATA-03'],
-            [
-                'name' => 'محطة الطاقة الشمسية المتجددة',
-                'city' => 'مصراتة',
-                'address' => 'المنطقة الصناعية الكبرى',
-                'status' => SiteStatus::INACTIVE,
-                'notes' => 'تحت الصيانة الدورية وتوقف مؤقت للمهام',
-            ]
-        );
-
-        // 4.5 Seed Default Work Schedule Template (Phase 03)
+        // 3. Seed Default Work Schedule Template
         $defaultTemplate = WorkScheduleTemplate::firstOrCreate(
             ['is_default' => true],
             [
                 'name' => 'دوام كامل - 5 أيام عمل (افتراضي)',
-                'description' => 'نظام الدوام الرسمي القياسي من الأحد إلى الخميس مع عطلة أسبوعية الجمعة والسبت',
+                'description' => 'نظام الدوام الرسمي القياسي',
                 'is_default' => true,
             ]
         );
@@ -116,7 +68,7 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // 5. Seed Initial Consultants (Phase 02)
+        // 4. Seed Consultant profile
         Consultant::firstOrCreate(
             ['employee_number' => 'EMP-1001'],
             [
@@ -127,35 +79,8 @@ class DatabaseSeeder extends Seeder
                 'hire_date' => '2026-01-01',
                 'work_schedule_template_id' => $defaultTemplate->id,
                 'employment_status' => ConsultantStatus::ACTIVE,
-                'notes' => 'استشاري رئيسي مشرف على مواقع طرابلس',
+                'notes' => 'استشاري',
             ]
         );
-
-        $consultant2User = User::firstOrCreate(
-            ['username' => 'salem_bouaishi'],
-            [
-                'name' => 'سالم البوعيشي',
-                'email' => 'salem.b@fcpms.test',
-                'password' => Hash::make('password'),
-                'status' => UserStatus::ACTIVE,
-            ]
-        );
-        $consultant2User->syncRoles([$consultantRole]);
-
-        Consultant::firstOrCreate(
-            ['employee_number' => 'EMP-1002'],
-            [
-                'user_id' => $consultant2User->id,
-                'full_name' => 'سالم البوعيشي',
-                'phone' => '092-876-5432',
-                'specialization' => 'صيانة ومتابعة تشغيلية',
-                'hire_date' => '2026-02-15',
-                'work_schedule_template_id' => $defaultTemplate->id,
-                'employment_status' => ConsultantStatus::ACTIVE,
-                'notes' => 'استشاري ميداني لمواقع بنغازي ومصراتة',
-            ]
-        );
-
-        $this->call(ConsultantTasksSeeder::class);
     }
 }

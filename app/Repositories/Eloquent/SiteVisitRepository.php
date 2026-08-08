@@ -70,11 +70,13 @@ class SiteVisitRepository extends BaseRepository implements SiteVisitRepositoryI
             $dailyTasks = TaskDefinition::where('is_active', true)
                 ->where('task_type', 'daily')
                 ->where(function ($q) use ($siteId, $dailyRecord) {
-                    $q->whereHas('siteAssignments', fn ($sq) => $sq->where('site_id', $siteId))
-                      ->orWhereHas('consultantAssignments', fn ($cq) => $cq->where('consultant_id', $dailyRecord->consultant_id))
-                      ->orWhere(function ($gq) {
-                          $gq->doesntHave('siteAssignments')->doesntHave('consultantAssignments');
-                      });
+                    $q->where(function ($sq) use ($siteId) {
+                        $sq->whereHas('siteAssignments', fn ($q) => $q->where('site_id', $siteId))
+                           ->orDoesntHave('siteAssignments');
+                    })->where(function ($cq) use ($dailyRecord) {
+                        $cq->whereHas('consultantAssignments', fn ($q) => $q->where('consultant_id', $dailyRecord->consultant_id))
+                           ->orDoesntHave('consultantAssignments');
+                    });
                 })
                 ->get();
 
