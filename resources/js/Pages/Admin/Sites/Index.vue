@@ -17,6 +17,7 @@
         </div>
 
         <SpatialButton
+          v-if="$page.props.auth?.user?.roles?.includes('super_admin') || $page.props.auth?.user?.permissions?.includes('manage_sites')"
           variant="primary"
           @click="openCreateDrawer"
         >
@@ -147,6 +148,7 @@
                     </SpatialIconButton>
 
                     <SpatialIconButton
+                      v-if="$page.props.auth?.user?.roles?.includes('super_admin') || $page.props.auth?.user?.permissions?.includes('manage_sites')"
                       variant="info"
                       title="تعديل الموقع"
                       @click="openEditDrawer(site)"
@@ -158,6 +160,7 @@
 
                     <!-- Dynamic Toggle Status Button -->
                     <SpatialIconButton
+                      v-if="$page.props.auth?.user?.roles?.includes('super_admin') || $page.props.auth?.user?.permissions?.includes('manage_sites')"
                       :variant="site.status === 'active' ? 'warning' : 'success'"
                       :title="site.status === 'active' ? 'تعطيل الموقع' : 'تفعيل الموقع'"
                       @click="toggleSiteStatus(site)"
@@ -174,6 +177,7 @@
                     </SpatialIconButton>
 
                     <SpatialIconButton
+                      v-if="$page.props.auth?.user?.roles?.includes('super_admin') || $page.props.auth?.user?.permissions?.includes('delete_sites')"
                       variant="danger"
                       title="حذف الموقع"
                       @click="confirmDeleteSite(site)"

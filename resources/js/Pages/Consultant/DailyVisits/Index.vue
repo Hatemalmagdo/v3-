@@ -470,7 +470,13 @@ const statusOptions = [
 ];
 
 const todayDateFormatted = computed(() => {
-  return new Date().toLocaleDateString('ar-LY', {
+  let targetDate = new Date();
+  if (props.isHistorical && props.selectedDate) {
+    targetDate = new Date(props.selectedDate);
+  } else if (props.dailyRecord && props.dailyRecord.work_date) {
+    targetDate = new Date(props.dailyRecord.work_date);
+  }
+  return targetDate.toLocaleDateString('ar-LY', {
     weekday: 'long',
     year: 'numeric',
     month: 'long',

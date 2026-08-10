@@ -22,69 +22,107 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/dashboard', function (Request $request) {
         $user = Auth::user();
-        if ($user && ($user->hasRole('hr') || $user->hasRole('admin'))) {
+        if ($user && ($user->hasRole('super_admin') || $user->hasRole('hr') || $user->hasRole('admin'))) {
             return app(\App\Http\Controllers\Admin\DashboardController::class)->index($request);
         }
         return redirect()->route('consultant.visits.index');
     })->name('dashboard');
 
     // Admin Routes
-    Route::prefix('admin')->name('admin.')->middleware('role:hr|admin')->group(function () {
+    Route::prefix('admin')->name('admin.')->middleware('role:hr|admin|super_admin')->group(function () {
+        
         // Phase 01: Site & Location Management Routes
-        Route::get('/sites', [SiteController::class, 'index'])->name('sites.index');
-        Route::post('/sites', [SiteController::class, 'store'])->name('sites.store');
-        Route::put('/sites/{site}', [SiteController::class, 'update'])->name('sites.update');
-        Route::patch('/sites/{site}/toggle-status', [SiteController::class, 'toggleStatus'])->name('sites.toggle-status');
-        Route::delete('/sites/{site}', [SiteController::class, 'destroy'])->name('sites.destroy');
+        Route::middleware('can:view_sites')->group(function() {
+            Route::get('/sites', [SiteController::class, 'index'])->name('sites.index');
+        });
+        Route::middleware('can:manage_sites')->group(function() {
+            Route::post('/sites', [SiteController::class, 'store'])->name('sites.store');
+            Route::put('/sites/{site}', [SiteController::class, 'update'])->name('sites.update');
+            Route::patch('/sites/{site}/toggle-status', [SiteController::class, 'toggleStatus'])->name('sites.toggle-status');
+        });
+        Route::middleware('can:delete_sites')->group(function() {
+            Route::delete('/sites/{site}', [SiteController::class, 'destroy'])->name('sites.destroy');
+        });
 
         // Phase 02: Consultants Management Routes
-        Route::get('/consultants', [ConsultantController::class, 'index'])->name('consultants.index');
-        Route::post('/consultants', [ConsultantController::class, 'store'])->name('consultants.store');
-        Route::get('/consultants/{consultant}', [ConsultantController::class, 'show'])->name('consultants.show');
-        Route::put('/consultants/{consultant}', [ConsultantController::class, 'update'])->name('consultants.update');
-        Route::patch('/consultants/{consultant}/status', [ConsultantController::class, 'updateStatus'])->name('consultants.update-status');
-        Route::delete('/consultants/{consultant}', [ConsultantController::class, 'destroy'])->name('consultants.destroy');
+        Route::middleware('can:view_consultants')->group(function() {
+            Route::get('/consultants', [ConsultantController::class, 'index'])->name('consultants.index');
+            Route::get('/consultants/{consultant}', [ConsultantController::class, 'show'])->name('consultants.show');
+        });
+        Route::middleware('can:manage_consultants')->group(function() {
+            Route::post('/consultants', [ConsultantController::class, 'store'])->name('consultants.store');
+            Route::put('/consultants/{consultant}', [ConsultantController::class, 'update'])->name('consultants.update');
+            Route::patch('/consultants/{consultant}/status', [ConsultantController::class, 'updateStatus'])->name('consultants.update-status');
+        });
+        Route::middleware('can:delete_consultants')->group(function() {
+            Route::delete('/consultants/{consultant}', [ConsultantController::class, 'destroy'])->name('consultants.destroy');
+        });
 
         // Phase 03: Work Schedules & Leaves Routes
-        Route::get('/work-schedules', [\App\Http\Controllers\Admin\WorkScheduleController::class, 'index'])->name('schedules.index');
-        Route::post('/work-schedules/templates', [\App\Http\Controllers\Admin\WorkScheduleController::class, 'storeTemplate'])->name('schedules.templates.store');
-        Route::put('/work-schedules/templates/{template}', [\App\Http\Controllers\Admin\WorkScheduleController::class, 'updateTemplate'])->name('schedules.templates.update');
-        Route::delete('/work-schedules/templates/{template}', [\App\Http\Controllers\Admin\WorkScheduleController::class, 'destroyTemplate'])->name('schedules.templates.destroy');
-        Route::post('/work-schedules/holidays', [\App\Http\Controllers\Admin\WorkScheduleController::class, 'storeHoliday'])->name('schedules.holidays.store');
-        Route::put('/work-schedules/holidays/{holiday}', [\App\Http\Controllers\Admin\WorkScheduleController::class, 'updateHoliday'])->name('schedules.holidays.update');
-        Route::delete('/work-schedules/holidays/{holiday}', [\App\Http\Controllers\Admin\WorkScheduleController::class, 'destroyHoliday'])->name('schedules.holidays.destroy');
-        Route::post('/work-schedules/leaves', [\App\Http\Controllers\Admin\WorkScheduleController::class, 'storeLeave'])->name('schedules.leaves.store');
-        Route::put('/work-schedules/leaves/{leave}', [\App\Http\Controllers\Admin\WorkScheduleController::class, 'updateLeave'])->name('schedules.leaves.update');
-        Route::delete('/work-schedules/leaves/{leave}', [\App\Http\Controllers\Admin\WorkScheduleController::class, 'destroyLeave'])->name('schedules.leaves.destroy');
+        Route::middleware('can:view_schedules')->group(function() {
+            Route::get('/work-schedules', [\App\Http\Controllers\Admin\WorkScheduleController::class, 'index'])->name('schedules.index');
+        });
+        Route::middleware('can:manage_schedules')->group(function() {
+            Route::post('/work-schedules/templates', [\App\Http\Controllers\Admin\WorkScheduleController::class, 'storeTemplate'])->name('schedules.templates.store');
+            Route::put('/work-schedules/templates/{template}', [\App\Http\Controllers\Admin\WorkScheduleController::class, 'updateTemplate'])->name('schedules.templates.update');
+            Route::delete('/work-schedules/templates/{template}', [\App\Http\Controllers\Admin\WorkScheduleController::class, 'destroyTemplate'])->name('schedules.templates.destroy');
+            Route::post('/work-schedules/holidays', [\App\Http\Controllers\Admin\WorkScheduleController::class, 'storeHoliday'])->name('schedules.holidays.store');
+            Route::put('/work-schedules/holidays/{holiday}', [\App\Http\Controllers\Admin\WorkScheduleController::class, 'updateHoliday'])->name('schedules.holidays.update');
+            Route::delete('/work-schedules/holidays/{holiday}', [\App\Http\Controllers\Admin\WorkScheduleController::class, 'destroyHoliday'])->name('schedules.holidays.destroy');
+            Route::post('/work-schedules/leaves', [\App\Http\Controllers\Admin\WorkScheduleController::class, 'storeLeave'])->name('schedules.leaves.store');
+            Route::put('/work-schedules/leaves/{leave}', [\App\Http\Controllers\Admin\WorkScheduleController::class, 'updateLeave'])->name('schedules.leaves.update');
+            Route::delete('/work-schedules/leaves/{leave}', [\App\Http\Controllers\Admin\WorkScheduleController::class, 'destroyLeave'])->name('schedules.leaves.destroy');
+        });
 
         // Phase 08: Backup System Routes
-        Route::get('/backups', [BackupController::class, 'index'])->name('backups.index');
-        Route::post('/backups/create', [BackupController::class, 'create'])->name('backups.create');
-        Route::post('/backups/upload', [BackupController::class, 'upload'])->name('backups.upload');
-        Route::post('/backups/open-folder', [BackupController::class, 'openFolder'])->name('backups.open-folder');
-        Route::post('/backups/restore/{filename}', [BackupController::class, 'restore'])->name('backups.restore');
-        Route::get('/backups/download/{filename}', [BackupController::class, 'download'])->name('backups.download');
-        Route::delete('/backups/{filename}', [BackupController::class, 'delete'])->name('backups.delete');
+        Route::middleware('can:manage_backups')->group(function() {
+            Route::get('/backups', [BackupController::class, 'index'])->name('backups.index');
+            Route::post('/backups/create', [BackupController::class, 'create'])->name('backups.create');
+            Route::post('/backups/upload', [BackupController::class, 'upload'])->name('backups.upload');
+            Route::post('/backups/open-folder', [BackupController::class, 'openFolder'])->name('backups.open-folder');
+            Route::post('/backups/restore/{filename}', [BackupController::class, 'restore'])->name('backups.restore');
+            Route::get('/backups/download/{filename}', [BackupController::class, 'download'])->name('backups.download');
+            Route::delete('/backups/{filename}', [BackupController::class, 'delete'])->name('backups.delete');
+        });
 
         // Phase 04: Dynamic Task Builder & Assignments Routes
-        Route::get('/task-builder', [\App\Http\Controllers\Admin\TaskBuilderController::class, 'index'])->name('tasks.index');
-        Route::get('/task-builder/create', [\App\Http\Controllers\Admin\TaskBuilderController::class, 'create'])->name('tasks.create');
-        Route::post('/task-builder', [\App\Http\Controllers\Admin\TaskBuilderController::class, 'store'])->name('tasks.store');
-        Route::get('/task-builder/{task}', [\App\Http\Controllers\Admin\TaskBuilderController::class, 'show'])->name('tasks.show');
-        Route::get('/task-builder/{task}/edit', [\App\Http\Controllers\Admin\TaskBuilderController::class, 'edit'])->name('tasks.edit');
-        Route::put('/task-builder/{task}', [\App\Http\Controllers\Admin\TaskBuilderController::class, 'update'])->name('tasks.update');
-        Route::patch('/task-builder/{task}/toggle-active', [\App\Http\Controllers\Admin\TaskBuilderController::class, 'toggleActive'])->name('tasks.toggle-active');
-        Route::delete('/task-builder/{task}', [\App\Http\Controllers\Admin\TaskBuilderController::class, 'destroy'])->name('tasks.destroy');
+        Route::middleware('can:view_tasks')->group(function() {
+            Route::get('/task-builder', [\App\Http\Controllers\Admin\TaskBuilderController::class, 'index'])->name('tasks.index');
+        });
+        Route::middleware('can:manage_tasks')->group(function() {
+            Route::get('/task-builder/create', [\App\Http\Controllers\Admin\TaskBuilderController::class, 'create'])->name('tasks.create');
+            Route::post('/task-builder', [\App\Http\Controllers\Admin\TaskBuilderController::class, 'store'])->name('tasks.store');
+        });
+        Route::middleware('can:view_tasks')->group(function() {
+            Route::get('/task-builder/{task}', [\App\Http\Controllers\Admin\TaskBuilderController::class, 'show'])->name('tasks.show');
+        });
+        Route::middleware('can:manage_tasks')->group(function() {
+            Route::get('/task-builder/{task}/edit', [\App\Http\Controllers\Admin\TaskBuilderController::class, 'edit'])->name('tasks.edit');
+            Route::put('/task-builder/{task}', [\App\Http\Controllers\Admin\TaskBuilderController::class, 'update'])->name('tasks.update');
+            Route::patch('/task-builder/{task}/toggle-active', [\App\Http\Controllers\Admin\TaskBuilderController::class, 'toggleActive'])->name('tasks.toggle-active');
+            Route::delete('/task-builder/{task}', [\App\Http\Controllers\Admin\TaskBuilderController::class, 'destroy'])->name('tasks.destroy');
+        });
 
         // Phase 06: Reports & Analytics (Admin / Enterprise View)
-        Route::get('/reports', [\App\Http\Controllers\Admin\AdminReportController::class, 'index'])->name('reports.index');
-        Route::get('/reports/sites', [\App\Http\Controllers\Admin\AdminReportController::class, 'sitesReport'])->name('reports.sites');
-        Route::get('/reports/sites/{site}', [\App\Http\Controllers\Admin\AdminReportController::class, 'siteTaskBreakdown'])->name('reports.site-breakdown');
-        Route::get('/reports/consultants', [\App\Http\Controllers\Admin\AdminReportController::class, 'consultantsReport'])->name('reports.consultants');
-        Route::get('/reports/consultants/{consultant}/sites', [\App\Http\Controllers\Admin\AdminReportController::class, 'consultantSitesBreakdown'])->name('reports.consultant-sites');
-        Route::get('/reports/consultants/{consultant}/tasks', [\App\Http\Controllers\Admin\AdminReportController::class, 'consultantTasksBreakdown'])->name('reports.consultant-tasks');
-        Route::get('/reports/visit-detail/{visit}', [\App\Http\Controllers\Admin\AdminReportController::class, 'showVisitDetail'])->name('reports.visit-detail');
-        Route::get('/reports/export', [\App\Http\Controllers\Admin\AdminReportController::class, 'export'])->name('reports.export');
+        Route::middleware('can:view_reports')->group(function() {
+            Route::get('/reports', [\App\Http\Controllers\Admin\AdminReportController::class, 'index'])->name('reports.index');
+            Route::get('/reports/sites', [\App\Http\Controllers\Admin\AdminReportController::class, 'sitesReport'])->name('reports.sites');
+            Route::get('/reports/sites/{site}', [\App\Http\Controllers\Admin\AdminReportController::class, 'siteTaskBreakdown'])->name('reports.site-breakdown');
+            Route::get('/reports/consultants', [\App\Http\Controllers\Admin\AdminReportController::class, 'consultantsReport'])->name('reports.consultants');
+            Route::get('/reports/consultants/{consultant}/sites', [\App\Http\Controllers\Admin\AdminReportController::class, 'consultantSitesBreakdown'])->name('reports.consultant-sites');
+            Route::get('/reports/consultants/{consultant}/tasks', [\App\Http\Controllers\Admin\AdminReportController::class, 'consultantTasksBreakdown'])->name('reports.consultant-tasks');
+            Route::get('/reports/visit-detail/{visit}', [\App\Http\Controllers\Admin\AdminReportController::class, 'showVisitDetail'])->name('reports.visit-detail');
+            Route::get('/reports/export', [\App\Http\Controllers\Admin\AdminReportController::class, 'export'])->name('reports.export');
+        });
+
+        // HR User Management (super_admin only)
+        Route::middleware(['role:super_admin', 'can:manage_users'])->group(function () {
+            Route::get('/users', [\App\Http\Controllers\Admin\UserController::class, 'index'])->name('users.index');
+            Route::post('/users', [\App\Http\Controllers\Admin\UserController::class, 'store'])->name('users.store');
+            Route::put('/users/{user}', [\App\Http\Controllers\Admin\UserController::class, 'update'])->name('users.update');
+            Route::delete('/users/{user}', [\App\Http\Controllers\Admin\UserController::class, 'destroy'])->name('users.destroy');
+        });
+
     });
 
     // Phase 05: Consultant Daily Visits Portal Routes
@@ -131,8 +169,8 @@ Route::get('/', function () {
         return redirect()->route('login');
     }
     $user = Auth::user();
-    if ($user && ($user->hasRole('hr') || $user->hasRole('admin'))) {
-        return redirect()->route('admin.consultants.index');
+    if ($user && ($user->hasRole('super_admin') || $user->hasRole('hr') || $user->hasRole('admin'))) {
+        return redirect()->route('dashboard');
     }
     return redirect()->route('consultant.visits.index');
 });

@@ -25,7 +25,7 @@
             </span>
           </div>
 
-          <Link :href="route('admin.tasks.create')">
+          <Link v-if="$page.props.auth?.user?.roles?.includes('super_admin') || $page.props.auth?.user?.permissions?.includes('manage_tasks')" :href="route('admin.tasks.create')">
             <SpatialButton variant="primary">
               <div class="w-6 h-6 rounded-xl bg-white/20 flex items-center justify-center text-white">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

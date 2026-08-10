@@ -52,7 +52,7 @@
             </button>
           </div>
 
-          <Link :href="route('admin.tasks.create')">
+          <Link v-if="$page.props.auth?.user?.roles?.includes('super_admin') || $page.props.auth?.user?.permissions?.includes('manage_tasks')" :href="route('admin.tasks.create')">
             <SpatialButton variant="primary">
               <div class="w-6 h-6 rounded-xl bg-white/20 flex items-center justify-center text-white">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -311,6 +311,7 @@
 
               <!-- Active Status Toggle Button -->
               <button
+                v-if="$page.props.auth?.user?.roles?.includes('super_admin') || $page.props.auth?.user?.permissions?.includes('manage_tasks')"
                 @click.stop="toggleActiveStatus(task)"
                 :class="[
                   'px-3 py-1 rounded-full text-xs font-black transition-all flex items-center gap-2 cursor-pointer border select-none',
@@ -327,6 +328,18 @@
                   class="pointer-events-none scale-90"
                 />
               </button>
+              <div
+                v-else
+                :class="[
+                  'px-3 py-1 rounded-full text-xs font-black transition-all inline-flex items-center gap-2 border select-none',
+                  task.is_active
+                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                    : 'bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-white/40 border-slate-200 dark:border-white/10'
+                ]"
+              >
+                <span :class="['w-2 h-2 rounded-full transition-all', task.is_active ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400 dark:bg-white/30']"></span>
+                <span>{{ task.is_active ? 'مفعّلة' : 'معطّلة' }}</span>
+              </div>
             </div>
 
             <!-- Task Title & Description -->
@@ -392,7 +405,7 @@
               </button>
 
               <!-- Edit Button (Emerald Green Ring) -->
-              <Link :href="route('admin.tasks.edit', task.id)">
+              <Link v-if="$page.props.auth?.user?.roles?.includes('super_admin') || $page.props.auth?.user?.permissions?.includes('manage_tasks')" :href="route('admin.tasks.edit', task.id)">
                 <button
                   type="button"
                   title="تعديل بنية المهمة والتكليفات"
@@ -408,6 +421,7 @@
 
             <!-- Delete Button (Rose Red Ring) -->
             <button
+              v-if="$page.props.auth?.user?.roles?.includes('super_admin') || $page.props.auth?.user?.permissions?.includes('manage_tasks')"
               type="button"
               title="أرشفة وتأكيد الحذف"
               @click="openDeleteModal(task)"
@@ -489,6 +503,7 @@
                 <!-- Active Status Toggle -->
                 <td class="p-4 text-center whitespace-nowrap">
                   <button
+                    v-if="$page.props.auth?.user?.roles?.includes('super_admin') || $page.props.auth?.user?.permissions?.includes('manage_tasks')"
                     @click.stop="toggleActiveStatus(task)"
                     :class="[
                       'px-3 py-1 rounded-full text-xs font-black transition-all inline-flex items-center gap-2 cursor-pointer border select-none',
@@ -504,6 +519,18 @@
                       class="pointer-events-none scale-90"
                     />
                   </button>
+                  <div
+                    v-else
+                    :class="[
+                      'px-3 py-1 rounded-full text-xs font-black transition-all inline-flex items-center gap-2 border select-none',
+                      task.is_active
+                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                        : 'bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-white/40 border-slate-200 dark:border-white/10'
+                    ]"
+                  >
+                    <span :class="['w-2 h-2 rounded-full transition-all', task.is_active ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400 dark:bg-white/30']"></span>
+                    <span>{{ task.is_active ? 'مفعّلة' : 'معطّلة' }}</span>
+                  </div>
                 </td>
 
                 <!-- Action Buttons in Table View -->
@@ -523,7 +550,7 @@
                     </button>
 
                     <!-- Edit Button -->
-                    <Link :href="route('admin.tasks.edit', task.id)">
+                    <Link v-if="$page.props.auth?.user?.roles?.includes('super_admin') || $page.props.auth?.user?.permissions?.includes('manage_tasks')" :href="route('admin.tasks.edit', task.id)">
                       <button
                         type="button"
                         title="تعديل بنية المهمة والتكليفات"
@@ -537,6 +564,7 @@
 
                     <!-- Delete Button -->
                     <button
+                      v-if="$page.props.auth?.user?.roles?.includes('super_admin') || $page.props.auth?.user?.permissions?.includes('manage_tasks')"
                       type="button"
                       title="أرشفة وتأكيد الحذف"
                       @click="openDeleteModal(task)"

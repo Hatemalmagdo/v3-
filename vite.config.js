@@ -25,10 +25,7 @@ export default defineConfig({
         },
     },
     server: {
-        host: '0.0.0.0',
+        host: 'localhost',
         cors: true,
-        hmr: {
-            host: process.env.VITE_HMR_HOST || '192.168.7.103',
-        },
     },
 });

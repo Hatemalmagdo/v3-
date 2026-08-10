@@ -18,6 +18,7 @@
 
         <div class="flex items-center gap-3 flex-wrap">
           <SpatialButton
+            v-if="$page.props.auth?.user?.roles?.includes('super_admin') || $page.props.auth?.user?.permissions?.includes('manage_schedules')"
             variant="secondary"
             @click="openCreateHolidayModal"
           >
@@ -28,6 +29,7 @@
           </SpatialButton>
 
           <SpatialButton
+            v-if="$page.props.auth?.user?.roles?.includes('super_admin') || $page.props.auth?.user?.permissions?.includes('manage_schedules')"
             variant="secondary"
             @click="openCreateLeaveModal"
           >
@@ -38,6 +40,7 @@
           </SpatialButton>
 
           <SpatialButton
+            v-if="$page.props.auth?.user?.roles?.includes('super_admin') || $page.props.auth?.user?.permissions?.includes('manage_schedules')"
             variant="primary"
             @click="openCreateTemplateDrawer"
           >

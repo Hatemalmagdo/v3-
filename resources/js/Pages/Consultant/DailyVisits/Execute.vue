@@ -44,6 +44,16 @@
 
         <div class="space-y-4">
           <div class="space-y-1.5">
+            <label class="text-xs font-black text-slate-700 dark:text-white/80">تاريخ الزيارة:</label>
+            <input
+              v-model="selectedVisitDate"
+              type="date"
+              :max="todayStr"
+              class="w-full px-4 py-2.5 rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
+            />
+          </div>
+
+          <div class="space-y-1.5">
             <label class="text-xs font-black text-slate-700 dark:text-white/80">الموقع الميداني:</label>
             <SpatialDropdown
               v-model="selectedSiteId"
@@ -424,6 +434,8 @@ const props = defineProps({
   visit: { type: Object, default: null },
   availableSites: { type: Array, default: () => [] },
   availableOnDemandTasks: { type: Array, default: () => [] },
+  isHistorical: { type: Boolean, default: false },
+  selectedDate: { type: String, default: null },
 });
 
 const toastRef = ref(null);
@@ -434,6 +446,12 @@ const isSubmitting = ref(false);
 const formValues = ref({});
 const isDeleteModalOpen = ref(false);
 const taskToDeleteId = ref(null);
+
+// Date for new visit - defaults to today
+const todayStr = new Date().toISOString().split('T')[0];
+const selectedVisitDate = ref(
+  props.selectedDate ? String(props.selectedDate).split('T')[0] : todayStr
+);
 
 const pageTitle = computed(() => {
   if (!props.visit) return 'افتتاح وتوجيه زيارة موقع جديد';
@@ -606,22 +624,11 @@ const handleOpenSiteVisit = () => {
   if (!selectedSiteId.value) return;
   isSubmitting.value = true;
 
-  let targetDate = props.selectedDate;
-  if (!targetDate && props.dailyRecord?.work_date) {
-    targetDate = String(props.dailyRecord.work_date).split('T')[0];
-  }
-  if (!targetDate && typeof window !== 'undefined') {
-    const urlParams = new URLSearchParams(window.location.search);
-    targetDate = urlParams.get('date');
-  }
-
   const payload = {
     site_id: selectedSiteId.value,
     notes: notes.value,
+    date: selectedVisitDate.value,
   };
-  if (targetDate) {
-    payload.date = String(targetDate).split('T')[0];
-  }
 
   router.post('/consultant/site-visits', payload, {
     onFinish: () => (isSubmitting.value = false),

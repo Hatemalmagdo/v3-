@@ -39,8 +39,8 @@ class LoginController extends Controller
         $request->session()->regenerate();
 
         $user = Auth::user();
-        if ($user && ($user->hasRole('hr') || $user->hasRole('admin'))) {
-            return redirect()->intended(route('admin.consultants.index'));
+        if ($user && ($user->hasRole('super_admin') || $user->hasRole('hr') || $user->hasRole('admin'))) {
+            return redirect()->intended(route('dashboard'));
         }
 
         return redirect()->intended(route('consultant.visits.index'));

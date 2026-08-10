@@ -18,6 +18,7 @@
 
         <!-- Premium Spatial UI Primary Button Component -->
         <SpatialButton
+          v-if="$page.props.auth?.user?.roles?.includes('super_admin') || $page.props.auth?.user?.permissions?.includes('manage_consultants')"
           variant="primary"
           @click="openCreateDrawer"
         >
@@ -253,6 +254,7 @@
 
                     <!-- Edit Profile SVG -->
                     <SpatialIconButton
+                      v-if="$page.props.auth?.user?.roles?.includes('super_admin') || $page.props.auth?.user?.permissions?.includes('manage_consultants')"
                       variant="info"
                       title="تعديل بيانات الاستشاري"
                       @click="openEditDrawer(consultant)"
@@ -264,6 +266,7 @@
 
                     <!-- Toggle Status Quick Button SVG (BR-015) -->
                     <SpatialIconButton
+                      v-if="$page.props.auth?.user?.roles?.includes('super_admin') || $page.props.auth?.user?.permissions?.includes('manage_consultants')"
                       :variant="consultant.employment_status === 'active' ? 'warning' : 'success'"
                       :title="consultant.employment_status === 'active' ? 'تعليق وحظر الجلسات' : 'إعادة تفعيل الحساب'"
                       @click="toggleConsultantStatus(consultant)"
@@ -279,6 +282,7 @@
 
                     <!-- Soft Delete SVG -->
                     <SpatialIconButton
+                      v-if="$page.props.auth?.user?.roles?.includes('super_admin') || $page.props.auth?.user?.permissions?.includes('delete_consultants')"
                       variant="danger"
                       title="نقل للأرشيف"
                       @click="openDeleteModal(consultant)"

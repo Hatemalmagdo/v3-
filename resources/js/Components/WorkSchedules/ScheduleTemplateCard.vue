@@ -114,6 +114,7 @@
 
         <!-- Edit Button (Green / Emerald) -->
         <button
+          v-if="$page.props.auth?.user?.roles?.includes('super_admin') || $page.props.auth?.user?.permissions?.includes('manage_schedules')"
           type="button"
           title="تعديل القالب"
           @click="$emit('edit', template)"
@@ -127,6 +128,7 @@
 
         <!-- Delete Button -->
         <button
+          v-if="$page.props.auth?.user?.roles?.includes('super_admin') || $page.props.auth?.user?.permissions?.includes('manage_schedules')"
           type="button"
           title="حذف القالب"
           @click="$emit('delete', template)"
